@@ -1,11 +1,18 @@
-const { User } = require('../models');
+const { User, sequelize } = require('../models');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+
+const normalizeEmail = (value) => (typeof value === 'string' ? value.trim().toLowerCase() : '');
+
+/** Tìm người dùng theo email không phân biệt chữ hoa/thường để tương thích tài khoản cũ. */
+const findUserByEmail = (email) => User.findOne({
+  where: sequelize.where(sequelize.fn('LOWER', sequelize.col('email')), normalizeEmail(email))
+});
 
 const register = async (req, res, next) => {
   try {
     const { password, name, phone } = req.body;
-    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const email = normalizeEmail(req.body.email);
 
     if (!email || typeof password !== 'string' || !name) {
       return res.status(400).json({ success: false, message: 'Vui lòng nhập đầy đủ họ tên, email và mật khẩu' });
@@ -14,7 +21,7 @@ const register = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Mật khẩu phải có ít nhất 6 ký tự' });
     }
 
-    const existingUser = await User.findOne({ where: { email } });
+    const existingUser = await findUserByEmail(email);
     if (existingUser) {
       return res.status(400).json({ success: false, message: 'Email đã tồn tại' });
     }
@@ -47,13 +54,13 @@ const register = async (req, res, next) => {
 const login = async (req, res, next) => {
   try {
     const { password } = req.body;
-    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const email = normalizeEmail(req.body.email);
 
     if (!email || typeof password !== 'string' || !password) {
       return res.status(400).json({ success: false, message: 'Vui lòng nhập email và mật khẩu' });
     }
 
-    const user = await User.findOne({ where: { email } });
+    const user = await findUserByEmail(email);
     if (!user) {
       return res.status(401).json({ success: false, message: 'Email hoặc mật khẩu không đúng' });
     }
@@ -109,7 +116,7 @@ const getMe = async (req, res, next) => {
 const updateProfile = async (req, res, next) => {
   try {
     const name = (req.body.name || '').trim();
-    const email = (req.body.email || '').trim().toLowerCase();
+    const email = normalizeEmail(req.body.email);
     const phone = (req.body.phone || '').trim() || null;
     if (!name || !email) {
       return res.status(400).json({ success: false, message: 'Họ tên và email là bắt buộc' });
@@ -118,9 +125,11 @@ const updateProfile = async (req, res, next) => {
     const user = await User.findByPk(req.user.id);
     if (!user) return res.status(404).json({ success: false, message: 'Người dùng không tồn tại' });
 
-    if (email !== user.email) {
-      const dup = await User.findOne({ where: { email } });
-      if (dup) return res.status(400).json({ success: false, message: 'Email đã được sử dụng' });
+    if (email !== normalizeEmail(user.email)) {
+      const dup = await findUserByEmail(email);
+      if (dup && dup.id !== user.id) {
+        return res.status(400).json({ success: false, message: 'Email đã được sử dụng' });
+      }
     }
 
     await user.update({ name, email, phone });
