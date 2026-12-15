@@ -24,24 +24,24 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
   const navigate = useNavigate();
   
   const menuItems = [
+    { name: 'Tổng quan', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Bán hàng (POS)', path: '/sales', icon: ShoppingCart },
     { name: 'Hàng hóa', path: '/products', icon: Package },
     { name: 'Kho & Kiểm kê', path: '/inventory', icon: Box },
     { name: 'Nhập hàng', path: '/purchases', icon: Truck },
     { name: 'Sổ nợ Khách / Sỉ', path: '/customers', icon: Users },
     { name: 'Nhà cung cấp', path: '/suppliers', icon: Building2 },
-    { name: 'Tổng quan', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Báo cáo lãi lỗ', path: '/reports', icon: FileText },
     { name: 'Danh mục', path: '/categories', icon: Tags },
     { name: 'Kệ hàng', path: '/shelves', icon: Layers },
   ];
 
   const bottomNavItems = [
+    { name: 'Tổng quan', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Bán hàng', path: '/sales', icon: ShoppingCart },
     { name: 'Hàng hóa', path: '/products', icon: Package },
     { name: 'Sổ nợ', path: '/customers', icon: Users },
     { name: 'Nhập kho', path: '/purchases', icon: Truck },
-    { name: 'Tổng quan', path: '/dashboard', icon: LayoutDashboard },
   ];
 
   const handleNavClick = () => {
@@ -68,7 +68,11 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       `}>
         {/* Logo Area */}
         <div className="flex items-center justify-between p-6 pb-2 min-w-[256px]">
-          <div className="flex items-center gap-2.5 text-sky-500 font-extrabold text-xl tracking-tight">
+          <div
+            onClick={() => { navigate('/dashboard'); handleNavClick(); }}
+            className="flex items-center gap-2.5 text-sky-500 font-extrabold text-xl tracking-tight cursor-pointer"
+            title="Về trang Tổng quan"
+          >
             <div className="w-10 h-10 rounded-2xl bg-sky-400 text-white flex items-center justify-center shadow-md shadow-sky-400/30">
               <ShoppingCart size={22} className="stroke-[2.5]" />
             </div>
